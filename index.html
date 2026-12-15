@@ -2227,8 +2227,8 @@ const q=$('#payQR');if(q)q.innerHTML=qrSvg(appUri('upi',a));
 $('#paysheet')&&$('#paysheet').querySelectorAll('[data-upiapp]').forEach(x=>{x.setAttribute('href',appUri(x.dataset.upiapp,a))});
 const s=$('#payAdd');if(s)s.textContent=inr(a);
 const g=$('#payGo');if(g)g.textContent=`I have paid ${inr(a)} · Add money`};
-const renderDeposit=()=>{const amt=payState.amt,method=payState.method;
-if(!amt)payState.amt=amt=500;
+const renderDeposit=()=>{let amt=payState.amt;const method=payState.method;
+if(!amt){amt=500;payState.amt=500;}
 const upiBox=`<div class="upiid"><span>UPI ID</span><b>${esc(upiCfg.id)}</b><button type="button" class="reset sm" data-copy="${esc(upiCfg.id)}">Copy</button></div>`;
 const appBody=`<div class="upiapps">${PAYAPPS.map(a=>`<a data-upiapp="${a.p}" href="${appUri(a.p,amt)}"><i style="background:${a.c}">${a.l}</i>${a.n}</a>`).join('')}</div>${upiBox}
 <p class="paynote">Tap a UPI app to open its payment screen for ${inr(amt)}. Complete the payment there, then confirm below.</p>`;
