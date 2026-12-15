@@ -2227,7 +2227,7 @@ const q=$('#payQR');if(q)q.innerHTML=qrSvg(appUri('upi',a));
 $('#paysheet')&&$('#paysheet').querySelectorAll('[data-upiapp]').forEach(x=>{x.setAttribute('href',appUri(x.dataset.upiapp,a))});
 const s=$('#payAdd');if(s)s.textContent=inr(a);
 const g=$('#payGo');if(g)g.textContent=`I have paid ${inr(a)} · Add money`};
-const renderDeposit=()=>{let amt=payState.amt;const method=payState.method;
+const renderDeposit=()=>{payDock();let amt=payState.amt;const method=payState.method;
 if(!amt){amt=500;payState.amt=500;}
 const upiBox=`<div class="upiid"><span>UPI ID</span><b>${esc(upiCfg.id)}</b><button type="button" class="reset sm" data-copy="${esc(upiCfg.id)}">Copy</button></div>`;
 const appBody=`<div class="upiapps">${PAYAPPS.map(a=>`<a data-upiapp="${a.p}" href="${appUri(a.p,amt)}"><i style="background:${a.c}">${a.l}</i>${a.n}</a>`).join('')}</div>${upiBox}
@@ -2251,7 +2251,7 @@ bal+=a;ledger(`Deposit via UPI ${payState.method==='qr'?'QR code':'app'} · ${in
 const dep=store.get('dep',[]);dep.unshift({t:Date.now(),amt:a,m:payState.method,st:'Paid'});store.set('dep',dep.slice(0,50));
 save();showBal();payClose();drawWallet();toast(`${inr(a)} added to your wallet`);
 };
-const renderWithdraw=()=>{const b=store.get('bank',{});
+const renderWithdraw=()=>{payDock();const b=store.get('bank',{});
 $('#paysheet').innerHTML=`<div class="ptitle"><h3 id="payT">Withdraw money</h3><button type="button" class="pclose" data-pclose aria-label="Close">×</button></div>
 <p class="psums"><span>Available to withdraw<b>${inr(bal)}</b></span><span>Minimum withdrawal<b>₹100</b></span></p>
 <div class="pamt"><div class="pfield"><label for="wdAmt">Withdrawal amount (₹)</label><input id="wdAmt" inputmode="numeric" autocomplete="off" value="${payState.wamt||''}" placeholder="0" data-autofocus><small>₹1 = 1 coin · max ${inr(bal)}</small></div>
