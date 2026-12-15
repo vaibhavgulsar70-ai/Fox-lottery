@@ -1,0 +1,11 @@
+{
+  "name": "fox-lottery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fox Lottery: a free-to-play lottery and casino-style games site that uses virtual coins only. A single static page with no build step and no dependencies.",
+  "scripts": {
+    "start": "npx --yes serve@14 -l 3000 ."
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
