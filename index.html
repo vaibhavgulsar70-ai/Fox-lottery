@@ -1341,7 +1341,7 @@ footer.fmini{padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important;b
 <div class="bal"><i></i><span id="bal">0</span><button id="bonus" type="button">Bonus</button></div></div></header>
 
 <section class="view" id="v-home"><div class="wrap">
-<div class="notice"><b><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Notice</b><div class="nwin"><span>Fox Lottery is an entertainment platform. Coins are virtual and have no cash value. Wallet deposits (UPI app or QR) and bank withdrawals are demo features of this static site — no live payment gateway is connected. Membership never adds coins or changes game results.</span></div></div>
+<div class="notice"><b><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Notice</b><div class="nwin"><span>Fox Lottery is an entertainment platform. Balances are virtual and have no cash value. Wallet deposits and withdrawals are managed from your Account section and verified manually. Membership never changes game results.</span></div></div>
 <div class="cbt" id="cbt"></div>
 <div class="cbs" id="cbs"></div>
 <form class="hsearch" id="hsearch" role="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input name="q" type="search" placeholder="Search 100+ games" aria-label="Search games"><button class="cta2" type="submit">Search</button></form>
@@ -1371,7 +1371,7 @@ footer.fmini{padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important;b
 <div class="lobhead"><div><span class="eyebrow">VIP membership</span><h1>Membership levels</h1><p>12 levels from ₹100 to ₹50,000. Purchases are not open yet.</p></div></div>
 <div id="vipme"></div>
 <div id="plans"></div>
-<div class="fine">Membership is a platform service only. It never adds coins, changes odds or affects any game result, and it is kept separate from the demo coin wallet. Online payment and activation are not available yet.</div>
+<div class="fine">Membership is a platform service only. It never changes odds or affects any game result, and it is kept separate from the wallet. Online payment and activation are not available yet.</div>
 </div></section>
 
 <section class="view" id="v-dashboard"><div class="wrap"><div class="dash">
@@ -1547,7 +1547,7 @@ const v=['home','games','wallet','promo','membership','dashboard','admin','login
 if(GVIEWS.includes(v)&&typeof addRecent==='function')addRecent(v);if(v==='home'&&typeof drawHome==='function')drawHome();if(v==='dashboard'&&typeof drawDash==='function'){dtab=window.__dtab||'';window.__dtab='';drawDash()}if(v==='admin'&&typeof drawAdmin==='function')drawAdmin();if(v==='wallet'&&typeof drawWallet==='function')drawWallet();if(v==='promo'&&window.drawPromo)window.drawPromo();if(GVIEWS.includes(v)&&typeof gLoad==='function')gLoad(v);
 document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
 document.querySelectorAll('.bnav a,.topnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(GVIEWS.includes(v)?'games':['login','register','forgot'].includes(v)?'dashboard':v)));
-scrollTo(0,0)};let dtab='';
+document.body.classList.toggle('is-home',v==='home');scrollTo(0,0)};let dtab='';
 addEventListener('hashchange',route);addEventListener('hashchange',()=>document.querySelectorAll('.dock.on').forEach(d=>d.classList.remove('on')));
 
 /* numbers */
@@ -1913,7 +1913,7 @@ const me=session();window.__foxMe=!!me;
 const member=u=>{u=u||me;return u&&u.member&&u.member.exp>Date.now()?u.member:null};
 
 /* header account area */
-$('.bal').insertAdjacentHTML('afterend',me?`<div class="acct"><button type="button" class="cta2 sm" id="hDep">Deposit</button><a href="#dashboard" class="avs" title="My account">${esc(me.name[0]||'U').toUpperCase()}</a><button type="button" class="ghost sm" id="logoutB">Log out</button></div>`:`<div class="acct"><button type="button" class="cta2 sm" id="hDep">Deposit</button><a href="#register"><button type="button" class="cta2 sm reg" tabindex="-1">Register</button></a><a href="#login"><button type="button" class="ghost sm lin" tabindex="-1">Log in</button></a></div>`);
+$('.bal').insertAdjacentHTML('afterend',me?`<div class="acct"><a href="#dashboard" class="avs" title="My account">${esc(me.name[0]||'U').toUpperCase()}</a><button type="button" class="ghost sm" id="logoutB">Log out</button></div>`:`<div class="acct"><a href="#register"><button type="button" class="cta2 sm reg" tabindex="-1">Register</button></a><a href="#login"><button type="button" class="ghost sm lin" tabindex="-1">Log in</button></a></div>`);
 if(me){$('#logoutB').onclick=logout;if(me.role==='admin')$('.topnav').insertAdjacentHTML('beforeend','<a href="#admin">Admin</a>')}
 
 /* auth forms */
@@ -2114,26 +2114,32 @@ $('#hmem').innerHTML=`<span class="hv">${vipBadge(VIP[4],40)}</span><span><b>VIP
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hc]');if(b){e.preventDefault();cat=b.dataset.hc;lib.mode=b.dataset.hm||'all';lib.page=1;drawLobby();location.hash='games'}});
 
 /* ===== dashboard ===== */
-const ACC=['profile','payments','support','security'];
-const DT=[['profile','Profile','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],['membership','Membership','<path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],['coins','Virtual coins','<circle cx="12" cy="12" r="8"/><path d="M12 8v8"/>'],['history','Game history','<path d="M4 5h16M4 12h16M4 19h10"/>'],['payments','Payments','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'],['notes','Notifications','<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'],['support','Support','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-1.5 2.5-4 2.5h-2"/>'],['security','Security & Settings','<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>']];
+const ACC=['profile','wallet','membership','payments','support','security'];
+const DT=[['profile','Profile','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],['membership','Membership','<path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z"/>'],['wallet','Wallet','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h18"/>'],['history','Game history','<path d="M4 5h16M4 12h16M4 19h10"/>'],['payments','Payments','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'],['notes','Notifications','<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'],['support','Support','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-1.5 2.5-4 2.5h-2"/>'],['security','Security & Settings','<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>']];
 const myNotes=()=>G.get('notes',[]).filter(n=>n.u===me.user);
 const drawDash=()=>{if(!me){location.hash='login';return}const unread=myNotes().filter(n=>!n.r).length;
+const sideBal=`<div class="fw-accbal"><span>Wallet balance</span><b>${inr(bal)}</b><div><button type="button" class="cta2 sm" data-wdep="1">Deposit</button><button type="button" class="ghost sm" data-wwid="1">Withdraw</button></div></div>`;
 if(!ACC.includes(dtab))dtab='';
-$('#dside').innerHTML=`<div class="accid"><div class="av">${esc(me.name[0]||'U').toUpperCase()}</div><div class="accn"><h2>${esc(me.name)}</h2><div class="accuid"><span>User ID</span><b>${esc(me.uid)}</b><button type="button" class="cpy" data-copy="${esc(me.uid)}" aria-label="Copy User ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><i>Copy</i></button></div><span class="accu">${esc(maskMob(me.mob)||me.email||'')}</span></div></div>
+$('#dside').innerHTML=`<div class="accid"><div class="av">${esc(me.name[0]||'U').toUpperCase()}</div><div class="accn"><h2>${esc(me.name)}</h2><div class="accuid"><span>User ID</span><b>${esc(me.uid)}</b><button type="button" class="cpy" data-copy="${esc(me.uid)}" aria-label="Copy User ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><i>Copy</i></button></div><span class="accu">${esc(maskMob(me.mob)||me.email||'')}</span></div></div>${sideBal}
 <div class="dgrid">${DT.filter(([k])=>ACC.includes(k)).map(([k,n,i])=>`<button type="button" data-dt="${k}" aria-pressed="${k===dtab}"><span class="di"><svg viewBox="0 0 24 24">${i}</svg></span>${n}</button>`).join('')}<a class="dpromo" href="#promo"><span class="di"><svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9C10 5 6 5 7.5 7.5 8.5 9 12 9 12 9zm0 0c2-4 6-4 4.5-1.5C15.5 9 12 9 12 9z"/></svg></span><span class="dpt"><b>Promotion</b><small>Invite friends · invitation records</small></span><i>›</i></a></div>${me.role==='admin'?'<a class="admlink" href="#admin">Admin dashboard</a>':''}`;
 const m=member(),pl=m&&planOf(m.plan),M=$('#dmain'),myO=orders().filter(o=>o.u===me.user);
 const head='';
 let body='';
 if(dtab==='profile')body=`<div class="dcard"><h3>Profile</h3><form class="form" id="pform" novalidate><label>User ID<input value="${me.uid}" disabled></label><label>Full name<input name="name" value="${esc(me.name)}" maxlength="40" autocomplete="name" required></label><label>Email<input name="email" type="email" value="${esc(me.email||'')}" maxlength="80" autocomplete="email" autocapitalize="none" placeholder="Optional"></label><label>Mobile number<input name="mob" type="tel" value="${esc(me.mob||'')}" maxlength="14" autocomplete="tel" inputmode="numeric" placeholder="Optional if you have an email"></label><p class="err" role="alert"></p><p class="okmsg" role="status"></p><button class="cta2" type="submit">Save changes</button></form><p class="note">Member since ${fmtD(me.created)}</p></div>`;
 if(dtab==='membership')body=`<div class="dcard"><h3>Membership</h3>${m?`<div class="kpis"><div class="kpi"><span>Plan</span><b>${pl.n}</b></div><div class="kpi"><span>Status</span><b style="color:#34d399">Active</b></div><div class="kpi"><span>Started</span><b style="font-size:18px">${fmtD(m.start)}</b></div><div class="kpi"><span>Expires</span><b style="font-size:18px">${fmtD(m.exp)}</b><small>${Math.ceil((m.exp-Date.now())/864e5)} days left</small></div></div><h3>Your benefits</h3><ul class="fl">${pl.f.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p>No active membership. <a href="#membership" style="color:var(--gold)">See plans</a></p>${myO.some(o=>o.st==='Pending')?'<p class="note">You have an order awaiting payment. See Payments.</p>':''}`}<div class="fine">Membership never adds coins or changes any game result.</div></div>`;
-if(dtab==='coins')body=`<div class="dcard"><h3>Virtual coins</h3><p class="note">Coins are free, have no cash value, and cannot be bought, sold or withdrawn.</p><div class="kpis"><div class="kpi"><span>Coins played</span><b>${hist.reduce((a,h)=>a+h.a,0).toLocaleString('en-IN')}</b></div><div class="kpi"><span>Coins won</span><b>${hist.reduce((a,h)=>a+h.w,0).toLocaleString('en-IN')}</b></div></div><div class="bs"><button class="cta2" type="button" onclick="document.getElementById('bonus').click()">Claim daily 500</button><button class="reset" id="reset" type="button">Reset to 1,000</button></div></div>`;
+if(dtab==='wallet'){const deps=fwMyDeps(),wds=fwMyWds();const pTot=hist.reduce((a,h)=>a+h.a,0),wTot=hist.reduce((a,h)=>a+h.w,0);
+body=`<div class="fw-acc-hero"><div><span class="fw-eyebrow">Account wallet</span><h3>Wallet balance</h3><b class="fw-bigbal" id="dashBal">${inr(bal)}</b><small>Deposits and withdrawals are verified manually by an admin.</small></div>
+<div class="fw-actions"><button type="button" class="fw-btn" id="dDep">Deposit</button><button type="button" class="fw-btn alt" id="dWid">Withdraw</button></div></div>
+<div class="kpis"><div class="kpi"><span>Total played</span><b>${pTot.toLocaleString('en-IN')}</b></div><div class="kpi"><span>Total won</span><b>${wTot.toLocaleString('en-IN')}</b></div><div class="kpi"><span>Net</span><b style="color:${wTot-pTot>=0?'#16a865':'#e5384a'}">${(wTot-pTot>=0?'+':'')+(wTot-pTot).toLocaleString('en-IN')}</b></div><div class="kpi"><span>Rounds</span><b>${hist.length}</b></div></div>
+<div class="dcard fw-histcard"><div class="fw-hhead"><h3>Deposit history</h3><small>Pending · Processing · Approved · Rejected</small></div><div class="scroll"><table><thead><tr><th>Reference</th><th>Date</th><th>Method</th><th>Txn ID</th><th>Amount</th><th>Status</th></tr></thead><tbody>${fwDepRows(deps)}</tbody></table></div></div>
+<div class="dcard fw-histcard"><div class="fw-hhead"><h3>Withdrawal history</h3><small>Pending · Processing · Approved · Completed · Rejected</small></div><div class="scroll"><table><thead><tr><th>Reference</th><th>Date</th><th>Payout</th><th>Amount</th><th>Fee</th><th>Net</th><th>Status</th></tr></thead><tbody>${fwWdRows(wds)}</tbody></table></div></div>`;}
 if(dtab==='history')body=$('#histT').innerHTML;
 if(dtab==='payments')body=`<div class="dcard" style="padding:0;overflow:hidden"><h3 style="padding:18px 18px 0">Payment history</h3><div class="scroll"><table><thead><tr><th>Order ID</th><th>Plan</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${myO.map(o=>`<tr><td>${o.id}<br><small class="note">${fmtT(o.t)}</small></td><td>${planOf(o.plan).n}</td><td>₹${o.amt}</td><td>${stBadge(o.st)}</td><td><button type="button" class="reset sm" data-order="${o.id}">${o.st==='Paid'?'Receipt':'View'}</button></td></tr>`).join('')||'<tr><td colspan="5">No payments yet.</td></tr>'}</tbody></table></div></div>`;
 if(dtab==='notes'){const n=myNotes();body=`<div class="dcard"><h3>Notifications</h3><div class="list">${n.map(x=>`<div class="item">${x.r?'':'<span class="dotn"></span>'}<div><p>${esc(x.m)}</p><small>${fmtT(x.t)}</small></div></div>`).join('')||'<p class="note">Nothing new.</p>'}</div></div>`;const all=G.get('notes',[]);all.forEach(x=>{if(x.u===me.user)x.r=true});G.set('notes',all)}
 if(dtab==='support'){const tk=G.get('tickets',[]).filter(t=>t.u===me.user);body=`<div class="dcard"><h3>Customer support</h3><form class="form" id="sform"><label>Topic<select name="topic"><option>Account</option><option>Membership or payment</option><option>A game</option><option>Something else</option></select></label><label>Order ID (if about a payment)<input name="order" placeholder="FXO…"></label><label>Message<textarea name="msg" required maxlength="600"></textarea></label><button class="cta2" type="submit">Send to support</button></form></div><div class="dcard"><h3>Your tickets</h3><div class="list">${tk.map(t=>`<div class="item"><div><p><b>${esc(t.topic)}</b> ${t.st==='Resolved'?'<span class="badge on">Resolved</span>':'<span class="badge warn">Open</span>'}</p><p>${esc(t.msg)}</p>${t.reply?`<p class="note">Support: ${esc(t.reply)}</p>`:''}<small>${fmtT(t.t)}</small></div></div>`).join('')||'<p class="note">No tickets yet.</p>'}</div></div>`}
 if(dtab==='security')body=`<div class="dcard"><h3>Play-time reminder</h3><form class="form" id="remform"><label>Remind me to take a break every<select name="remind">${[0,15,30,60].map(m=>`<option value="${m}" ${(+(store.get('set',{remind:30}).remind??30))===m?'selected':''}>${m?m+' minutes':'Never'}</option>`).join('')}</select></label><button class="cta2" type="submit">Save</button></form></div>`+`<div class="dcard"><h3>Change password</h3><form class="form" id="cpform"><label>Current password<span class="pw"><input name="cur" type="password" autocomplete="current-password" required>${eye}</span></label><label>New password<span class="pw"><input name="pw" type="password" autocomplete="new-password" required minlength="8">${eye}</span></label><p class="err" role="alert"></p><button class="cta2" type="submit">Update password</button></form></div><div class="dcard"><h3>Session</h3><p class="note">Last login ${fmtT(me.last)}</p><button class="ghost" type="button" onclick="document.getElementById('logoutB').click()">Log out of this device</button></div>`;
-M.innerHTML=head+body;if(dtab==='history')drawHist()};
-$('#dside').onclick=e=>{const cp=e.target.closest('[data-copy]');if(cp){const t=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cp.querySelector('i').textContent='Copied';toast('User ID copied')}).catch(()=>{toast('Copy is blocked here. Your User ID is '+t)});return}const b=e.target.closest('[data-dt]');if(b){dtab=b.dataset.dt;drawDash();const dm=$('#dmain');dm.scrollIntoView&&dm.scrollIntoView({behavior:'smooth',block:'start'})}};
+M.innerHTML=head+body;if(dtab==='history')drawHist();if(dtab==='wallet'){const dd=$('#dDep'),dw=$('#dWid');if(dd)dd.onclick=()=>renderDeposit();if(dw)dw.onclick=()=>renderWithdraw();}};
+$('#dside').onclick=e=>{const wdep=e.target.closest('[data-wdep]');if(wdep){renderDeposit();return}const wwid=e.target.closest('[data-wwid]');if(wwid){renderWithdraw();return}const cp=e.target.closest('[data-copy]');if(cp){const t=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cp.querySelector('i').textContent='Copied';toast('User ID copied')}).catch(()=>{toast('Copy is blocked here. Your User ID is '+t)});return}const b=e.target.closest('[data-dt]');if(b){dtab=b.dataset.dt;drawDash();const dm=$('#dmain');dm.scrollIntoView&&dm.scrollIntoView({behavior:'smooth',block:'start'})}};
 $('#dmain').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),us=users(),u=us[me.user];
 if(e.target.id==='remform'){const se=store.get('set',{});se.remind=+f.get('remind');store.set('set',se);toast('Reminder saved');return}
 if(e.target.id==='pform'){const F=e.target,bad=m=>{F.querySelector('.okmsg').textContent='';F.querySelector('.err').textContent=m},btn=F.querySelector('button[type=submit]');
@@ -2154,7 +2160,7 @@ if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){e.target.querySelector('.e
 u.salt=rnd(16);u.hash=await hashPw(pw,u.salt);saveUsers(us);note(me.user,'Your password was changed.');toast('Password updated');drawDash()}});
 
 /* ===== admin ===== */
-const AT=[['stats','Overview'],['users','Users'],['payments','Payments'],['members','Memberships'],['games','Games'],['tickets','Support'],['log','Activity log'],['settings','Settings']];let atab='stats';
+const AT=[['stats','Overview'],['users','Users'],['wallet','Wallet requests'],['payments','Payments'],['members','Memberships'],['games','Games'],['tickets','Support'],['log','Activity log'],['settings','Settings']];let atab='stats';
 const drawAdmin=()=>{if(!me){location.hash='login';return}if(me.role!=='admin'){$('#amain').innerHTML='<div class="dcard"><h3>Admins only</h3><p class="note">Your account does not have admin access.</p></div>';$('#atabs').innerHTML='';return}
 $('#atabs').innerHTML=AT.map(([k,n])=>`<button type="button" data-at="${k}" aria-pressed="${k===atab}">${n}</button>`).join('');const A=$('#amain'),us=Object.values(users()),os=orders(),tk=G.get('tickets',[]);
 const tbl=(h,rows,empty)=>`<div class="dcard" style="padding:0;overflow:hidden"><div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}">${empty}</td></tr>`}</tbody></table></div></div>`;
@@ -2166,6 +2172,17 @@ A.innerHTML=`<div class="kpis"><div class="kpi"><span>Registered users</span><b>
 <div class="dcard"><h3>Purchases by plan</h3><div class="bars">${pp.map(([n,c])=>`<div><span>${n}</span><i style="width:${c/mp*100}%"></i><b>${c}</b></div>`).join('')}</div></div>`}
 if(atab==='users')A.innerHTML=tbl(['User','Contact','Plan','Role','Status',''],us.map(u=>`<tr><td><b>${esc(u.name)}</b><br><small class="note">${u.uid} · @${esc(u.user)}</small></td><td>${esc(u.email)}<br><small class="note">${esc(u.mob)}</small></td><td>${member(u)?planOf(u.member.plan).n:'Free'}</td><td>${u.role}</td><td>${u.banned?'<span class="badge warn">Suspended</span>':'<span class="badge on">Active</span>'}</td><td>${u.user===me.user?'':`<button type="button" class="reset sm" data-ua="ban" data-u="${esc(u.user)}">${u.banned?'Restore':'Suspend'}</button> <button type="button" class="reset sm" data-ua="role" data-u="${esc(u.user)}">${u.role==='admin'?'Remove admin':'Make admin'}</button>`}</td></tr>`),'No users yet.');
 if(atab==='payments')A.innerHTML=`<div class="fine" style="margin:0 0 14px">Mark an order paid only after you see the money in your payment provider's dashboard. Online payment is not connected in this build.</div>`+tbl(['Order ID','User','Plan','Amount','Status',''],os.map(o=>`<tr><td>${o.id}<br><small class="note">${fmtT(o.t)}</small></td><td>${esc((users()[o.u]||{}).uid||o.u)}</td><td>${planOf(o.plan).n}</td><td>₹${o.amt}</td><td>${stBadge(o.st)}</td><td>${o.st==='Pending'?`<button type="button" class="cta2 sm" data-pa="verify" data-id="${o.id}">Verify payment</button> <button type="button" class="reset sm" data-pa="cancel" data-id="${o.id}">Cancel</button>`:`<button type="button" class="reset sm" data-order="${o.id}">Receipt</button>`}</td></tr>`),'No orders yet.');
+if(atab==='wallet'){
+const dr=WREQ.deps(),wr=WREQ.wds();
+const wb=(kind,id,act,label,cls)=>`<button type="button" class="${cls||'cta2'} sm" data-wreq="${kind}" data-id="${esc(id)}" data-act="${act}">${label}</button>`;
+const depBtns=r=>{const x=[];if(r.st==='Pending')x.push(wb('dep',r.id,'process','Processing','reset'));if(['Pending','Processing'].includes(r.st))x.push(wb('dep',r.id,'approve','Approve'));if(['Pending','Processing'].includes(r.st))x.push(wb('dep',r.id,'reject','Reject','reset'));return x.join(' ')};
+const wdPayout=r=>r.method==='upi'?`UPI · ${esc(r.upi)}<br><small class="note">${esc(r.holder||'')}</small>`:`Bank · A/C ****${esc(String(r.acc||'').slice(-4))}<br><small class="note">${esc(r.bank||'')} · ${esc(r.ifsc||'')} · ${esc(r.holder||'')}</small>`;
+const wdBtns=r=>{const x=[];if(r.st==='Pending')x.push(wb('wd',r.id,'process','Processing','reset'));if(['Pending','Processing'].includes(r.st))x.push(wb('wd',r.id,'approve','Approve'));if(r.st==='Approved')x.push(wb('wd',r.id,'complete','Complete'));if(['Pending','Processing','Approved'].includes(r.st))x.push(wb('wd',r.id,'reject','Reject','reset'));return x.join(' ')};
+A.innerHTML=`<div class="fine" style="margin:0 0 14px">Verify deposits before approving. An approved deposit credits the user's wallet once; a rejected withdrawal automatically refunds the held amount.</div>
+<h3 style="margin:6px 0 10px">Deposit requests</h3>`+tbl(['Reference','User','Amount','Txn ID','Method','Status',''],dr.map(r=>`<tr><td>${esc(r.id)}<br><small class="note">${fmtT(r.t)}</small></td><td>${esc(r.name||r.u)}<br><small class="note">${esc(r.uid||r.u)}</small></td><td>${inr(r.amt)}</td><td>${esc(r.txn||'—')}</td><td>${r.m==='qr'?'QR Code':'UPI App'}</td><td>${fwBadge(r.st)}</td><td>${depBtns(r)}</td></tr>`),'No deposit requests.')
++`<h3 style="margin:18px 0 10px">Withdrawal requests</h3>`+tbl(['Reference','User','Payout details','Amount','Fee / Net','Status',''],wr.map(r=>`<tr><td>${esc(r.id)}<br><small class="note">${fmtT(r.t)}</small></td><td>${esc(r.name||r.u)}<br><small class="note">${esc(r.uid||r.u)}</small></td><td>${wdPayout(r)}</td><td>${inr(r.amt)}</td><td>${inr(r.fee||0)} / <b>${inr(r.net||r.amt)}</b></td><td>${fwBadge(r.st)}</td><td>${wdBtns(r)}</td></tr>`),'No withdrawal requests.');
+}
+
 if(atab==='members')A.innerHTML=`<div class="kpis">${PLANS.map(p=>`<div class="kpi"><span>${p.n} · ₹${p.p}</span><b>${act.filter(u=>u.member.plan===p.id).length}</b><small>active</small></div>`).join('')}</div>`+tbl(['Member','Plan','Started','Expires'],act.map(u=>`<tr><td>${esc(u.name)}<br><small class="note">${u.uid}</small></td><td>${planOf(u.member.plan).n}</td><td>${fmtD(u.member.start)}</td><td>${fmtD(u.member.exp)}</td></tr>`),'No active members.');
 if(atab==='games'){const off=offG();A.innerHTML=`<div class="dcard"><h3>Game management</h3><div class="list">${GAMES.map(g=>`<label class="item" style="align-items:center;justify-content:space-between"><span><b>${g.n}</b><br><small>${CATN[g.c]} · demo · ${hist.filter(h=>h.g.startsWith(g.n)).length} rounds</small></span><input type="checkbox" class="sw" data-g="${g.id}" ${off.includes(g.id)?'':'checked'}></label>`).join('')}</div></div>`}
 admExtra(A);if(atab==='tickets')A.innerHTML=`<div class="dcard"><h3>Support tickets</h3><div class="list">${tk.map((t,i)=>`<div class="item" style="display:grid;gap:8px"><div><p><b>${esc((users()[t.u]||{}).name||t.u)}</b> · ${esc(t.topic)} ${t.order?'· '+esc(t.order):''} ${t.st==='Resolved'?'<span class="badge on">Resolved</span>':'<span class="badge warn">Open</span>'}</p><p>${esc(t.msg)}</p><small>${fmtT(t.t)}</small></div>${t.st==='Open'?`<form class="form rf" data-tk="${i}" style="max-width:none"><input name="r" placeholder="Reply to user" required><button class="cta2 sm" type="submit">Reply and resolve</button></form>`:`<p class="note">Reply: ${esc(t.reply||'')}</p>`}</div>`).join('')||'<p class="note">No tickets.</p>'}</div></div>`};
@@ -2173,7 +2190,8 @@ const admExtra=A=>{if(atab==='log'){const l=G.get('log',[]);A.innerHTML=`<div cl
 if(atab==='settings'){const st=G.get('site',{notice:'',bonus:500});A.innerHTML=`<div class="dcard"><h3>Site settings</h3><form class="form" id="stform"><label>Home page notice (leave empty for default)<textarea name="notice" maxlength="200">${esc(st.notice)}</textarea></label><label>Daily bonus coins<input name="bonus" type="number" min="0" max="5000" step="50" value="${st.bonus}"></label><button class="cta2" type="submit">Save settings</button></form></div>`}};
 $('#atabs').onclick=e=>{const b=e.target.closest('[data-at]');if(b){atab=b.dataset.at;drawAdmin()}};
 $('#amain').addEventListener('change',e=>{const g=e.target.dataset.g;if(g&&me?.role==='admin'){let off=offG();off=e.target.checked?off.filter(x=>x!==g):[...off,g];G.set('off',off);drawLobby();alog((e.target.checked?'Enabled ':'Disabled ')+'game',g)}});
-$('#amain').addEventListener('click',e=>{if(me?.role!=='admin')return;const b=e.target.closest('[data-ua],[data-pa]');if(!b)return;
+$('#amain').addEventListener('click',e=>{if(me?.role!=='admin')return;const b=e.target.closest('[data-ua],[data-pa],[data-wreq]');if(!b)return;
+if(b.dataset.wreq){fwAdminAction(b.dataset.wreq,b.dataset.id,b.dataset.act);drawAdmin();return}
 if(b.dataset.ua){const us=users(),u=us[b.dataset.u];if(b.dataset.ua==='ban')u.banned=!u.banned;else u.role=u.role==='admin'?'user':'admin';saveUsers(us);alog(b.dataset.ua==='ban'?(u.banned?'Suspended user':'Restored user'):'Role → '+u.role,u.uid)}
 if(b.dataset.pa){const os=orders(),o=os.find(x=>x.id===b.dataset.id),us=users(),u=us[o.u];
 if(b.dataset.pa==='verify'){o.st='Paid';o.paidAt=Date.now();o.ref='Verified by '+me.uid;const p=planOf(o.plan),base=member(u)?u.member.exp:Date.now();u.member={plan:p.id,start:member(u)?u.member.start:Date.now(),exp:base+p.days*864e5,order:o.id};saveUsers(us);note(o.u,`Payment for order ${o.id} verified. ${p.n} membership active until ${fmtD(u.member.exp)}.`)}
@@ -2182,20 +2200,22 @@ $('#amain').addEventListener('submit',e=>{e.preventDefault();if(me?.role!=='admi
 drawPlans();
 
 /* wallet */
+const FWS={'Pending':'pending','Processing':'processing','Approved':'approved','Rejected':'rejected','Completed':'completed'};
+const fwBadge=st=>`<span class="fw-badge fw-st-${FWS[st]||'pending'}">${esc(st)}</span>`;
 const drawWallet=()=>{const W=$('#wmain'),led=store.get('ledger',[]);
 const rows=[...hist.map(h=>({t:h.t||0,m:`${h.g} · ${h.b}`,v:h.w-h.a,d:h.r})),...led.map(l=>({t:l.t,m:l.m,v:l.v,d:'Account'}))].sort((a,b)=>b.t-a.t).slice(0,60);
 const myO=me?orders().filter(o=>o.u===me.user):[];const played=hist.reduce((a,h)=>a+h.a,0),won=hist.reduce((a,h)=>a+h.w,0);
-W.innerHTML=`<div class="wtop"><div class="wbal"><div class="coinbig"><svg class="emb" viewBox="0 0 100 100"><use href="#fox"/></svg></div><div><span class="note">Virtual coin balance</span><div class="wnum" id="bal5">${bal.toLocaleString('en-IN')}</div><span class="note">Wallet balance · ₹1 = 1 coin · demo payments only</span></div></div>
-<div class="wact"><button class="cta2" type="button" id="wDep">Deposit</button><button class="ghost" type="button" id="wWid">Withdraw</button><button class="ghost" type="button" onclick="document.getElementById('bonus').click();setTimeout(()=>drawWallet&&drawWallet(),50)">Claim daily coins</button><a href="#games"><button class="ghost" type="button" tabindex="-1">Play games</button></a></div></div>
-<div class="kpis"><div class="kpi"><span>Coins played</span><b>${played.toLocaleString('en-IN')}</b></div><div class="kpi"><span>Coins won</span><b>${won.toLocaleString('en-IN')}</b></div><div class="kpi"><span>Net</span><b style="color:${won-played>=0?'#22c55e':'#f87171'}">${(won-played>=0?'+':'')+(won-played).toLocaleString('en-IN')}</b></div><div class="kpi"><span>Rounds</span><b>${hist.length}</b></div></div>
-<div class="dcard" style="padding:0;overflow:hidden"><h3 style="padding:18px 18px 0">Coin transactions</h3><div class="scroll"><table><thead><tr><th>When</th><th>Detail</th><th>Coins</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.t?fmtT(r.t):'Earlier'}</td><td>${esc(r.m)}<br><small class="note">${esc(r.d)}</small></td><td class="${r.v>=0?'win':'lose'}">${r.v>=0?'+':''}${r.v.toLocaleString('en-IN')}</td></tr>`).join('')||'<tr><td colspan="3">No transactions yet.</td></tr>'}</tbody></table></div></div>
+W.innerHTML=`<div class="fw-acc-hero"><div><span class="fw-eyebrow">Fox Wallet</span><h3>Wallet balance</h3><b class="fw-bigbal" id="bal5">${inr(bal)}</b><small>₹1 = ₹1 wallet value · manual verification on deposits and withdrawals</small></div>
+<div class="fw-actions"><button class="fw-btn" type="button" id="wDep">Deposit</button><button class="fw-btn alt" type="button" id="wWid">Withdraw</button><button class="fw-btn ghost" type="button" id="wBonus">Daily bonus</button><a href="#games" style="display:contents"><button class="fw-btn ghost" type="button" tabindex="-1">Play games</button></a></div></div>
+<div class="kpis"><div class="kpi"><span>Total played</span><b>${played.toLocaleString('en-IN')}</b></div><div class="kpi"><span>Total won</span><b>${won.toLocaleString('en-IN')}</b></div><div class="kpi"><span>Net</span><b style="color:${won-played>=0?'#16a865':'#e5384a'}">${(won-played>=0?'+':'')+(won-played).toLocaleString('en-IN')}</b></div><div class="kpi"><span>Rounds</span><b>${hist.length}</b></div></div>
+<div class="dcard fw-histcard"><div class="fw-hhead"><h3>Deposit history</h3><small>Pending · Processing · Approved · Rejected</small></div><div class="scroll"><table><thead><tr><th>Reference</th><th>Date</th><th>Method</th><th>Txn ID</th><th>Amount</th><th>Status</th></tr></thead><tbody>${fwDepRows(fwMyDeps())}</tbody></table></div></div>
+<div class="dcard fw-histcard"><div class="fw-hhead"><h3>Withdrawal history</h3><small>Pending · Processing · Approved · Completed · Rejected</small></div><div class="scroll"><table><thead><tr><th>Reference</th><th>Date</th><th>Payout</th><th>Amount</th><th>Fee</th><th>Net</th><th>Status</th></tr></thead><tbody>${fwWdRows(fwMyWds())}</tbody></table></div></div>
+<div class="dcard" style="padding:0;overflow:hidden"><h3 style="padding:18px 18px 0">Wallet transactions</h3><div class="scroll"><table><thead><tr><th>When</th><th>Detail</th><th>Amount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.t?fmtT(r.t):'Earlier'}</td><td>${esc(r.m)}<br><small class="note">${esc(r.d)}</small></td><td class="${r.v>=0?'win':'lose'}">${r.v>=0?'+':''}${r.v.toLocaleString('en-IN')}</td></tr>`).join('')||'<tr><td colspan="3">No transactions yet.</td></tr>'}</tbody></table></div></div>
 <div class="dcard" style="padding:0;overflow:hidden"><h3 style="padding:18px 18px 0">Membership payments</h3>${me?`<div class="scroll"><table><thead><tr><th>Order ID</th><th>Plan</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${myO.map(o=>`<tr><td>${o.id}<br><small class="note">${fmtT(o.t)}</small></td><td>${planOf(o.plan).n}</td><td>₹${o.amt}</td><td>${stBadge(o.st)}</td><td><button type="button" class="reset sm" data-order="${o.id}">${o.st==='Paid'?'Receipt':'Details'}</button></td></tr>`).join('')||'<tr><td colspan="5">No membership payments.</td></tr>'}</tbody></table></div>`:'<p style="padding:0 18px 18px" class="note"><a href="#login" style="color:var(--gold)">Log in</a> to see membership payments.</p>'}</div>
-<div class="dcard" style="padding:0;overflow:hidden"><h3 style="padding:18px 18px 0">Withdrawal requests</h3><div class="scroll"><table><thead><tr><th>Request</th><th>Bank account</th><th>Amount</th><th>Status</th></tr></thead><tbody>${store.get('wd',[]).map(w=>`<tr><td>${esc(w.id)}<br><small class="note">${fmtT(w.t)}</small></td><td>${esc(w.holder)}<br><small class="note">A/C ****${esc(String(w.acc).slice(-4))} · ${esc(w.ifsc)}</small></td><td>₹${(+w.amt).toLocaleString('en-IN')}</td><td><span class="pstat">${esc(w.st)}</span></td></tr>`).join('')||'<tr><td colspan="4">No withdrawal requests yet.</td></tr>'}</tbody></table></div></div>
-<div class="fine">Wallet balance works at ₹1 = 1 coin. Deposits via UPI app or QR code and bank withdrawals are recorded as demo requests on this static site; no live payment gateway is connected and no real money moves. Membership payments buy platform access only and are kept separate from coins.</div>`;
-$('#wDep').onclick=()=>renderDeposit();$('#wWid').onclick=()=>renderWithdraw();};
-const _sb=showBal;
+<div class="fine">Wallet balance works at ₹1 = ₹1. Deposits via UPI app or QR code and bank/UPI withdrawals are recorded as demo requests and verified manually from the Admin panel; no live payment gateway is connected and no real money moves. Membership payments buy platform access only and are kept separate from the wallet.</div>`;
+$('#wDep').onclick=()=>renderDeposit();$('#wWid').onclick=()=>renderWithdraw();const wb=$('#wBonus');if(wb)wb.onclick=()=>{const b=$('#bonus');if(b)b.click();setTimeout(()=>drawWallet(),50)};};
 
-/* ===== deposits & withdrawals: UPI app, QR code, bank details ===== */
+/* ===== wallet: shared requests, statuses, manual verification ===== */
 const upiCfg=Object.assign({id:'foxlottery@upi',name:'Fox Lottery'},G.get('upi',{}));
 const PAYAPPS=[{n:'Google Pay',c:'#1a73e8',l:'G',p:'gpay'},{n:'PhonePe',c:'#52259A',l:'P',p:'phonepe'},{n:'Paytm',c:'#00BAF2',l:'P',p:'paytm'},{n:'Any UPI app',c:'#3478F6',l:'UPI',p:'upi'}];
 const inr=n=>'₹'+Math.floor(+n||0).toLocaleString('en-IN');
@@ -2203,84 +2223,188 @@ const amtVal=v=>Math.min(100000,Math.max(0,Math.floor(Number(String(v==null?'':v
 const appUri=(p,amt)=>(({gpay:'tez://upi/pay?',phonepe:'phonepe://pay?',paytm:'paytmmp://pay?'}[p])||'upi://pay?')+new URLSearchParams({pa:upiCfg.id,pn:upiCfg.name,am:String(amt),cu:'INR',tn:'Fox Lottery wallet '+inr(amt)}).toString().replace(/\+/g,'%20');
 const qrSvg=text=>{try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return '<span class="note">QR code unavailable</span>'}};
 const copyText=t=>{const done=()=>toast('UPI ID copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>toast('Copy failed'));else toast(t)};
-let payState={method:'app',wamt:0};
+const DEP_MIN=10,DEP_MAX=100000,WD_MIN=100,WD_MAX=100000;
+const wdFee=amt=>amt>0?Math.min(500,Math.max(10,Math.round(amt*0.02))):0;
+const WREQ={deps:()=>G.get('depreq',[]),wds:()=>G.get('wdreq',[]),setDeps:a=>G.set('depreq',a.slice(0,500)),setWds:a=>G.set('wdreq',a.slice(0,500))};
+const fwKey=(u,k)=>'fox.u.'+u+'.'+k;
+const fwOtherBal=u=>{try{const v=KV.get(fwKey(u,'bal'));return v==null?1000:(JSON.parse(v)??1000)}catch{return 1000}};
+const fwOtherLed=u=>{try{return JSON.parse(KV.get(fwKey(u,'ledger'))||'[]')}catch{return []}};
+const fwCredit=(u,delta,msg)=>{if(me&&me.user===u){bal=Math.max(0,bal+delta);ledger(msg,delta);save();showBal();return}const nb=Math.max(0,fwOtherBal(u)+delta);KV.set(fwKey(u,'bal'),JSON.stringify(nb));const l=fwOtherLed(u);l.unshift({t:Date.now(),m:msg,v:delta});KV.set(fwKey(u,'ledger'),JSON.stringify(l.slice(0,200)))};
+const fwMyDeps=()=>{if(!me)return [];const out=WREQ.deps().filter(r=>r.u===me.user).map(r=>({...r}));const seen=new Set(out.map(r=>r.id));(store.get('dep',[])||[]).forEach(d=>{const id=d.id||('DEP-L'+d.t);if(seen.has(id))return;seen.add(id);out.push({id,t:d.t,amt:d.amt,m:d.m||'app',txn:d.txn||'—',st:d.st==='Paid'?'Approved':(d.st||'Approved'),legacy:true})});return out.sort((a,b)=>b.t-a.t)};
+const fwMyWds=()=>{if(!me)return [];const out=WREQ.wds().filter(r=>r.u===me.user).map(r=>({...r}));const seen=new Set(out.map(r=>r.id));(store.get('wd',[])||[]).forEach(w=>{const id=w.id||('WD-L'+w.t);if(seen.has(id))return;seen.add(id);out.push({...w,id,t:w.t,method:w.method||'bank',fee:w.fee||0,net:w.net||w.amt,legacy:true})});return out.sort((a,b)=>b.t-a.t)};
+const fwDepRows=deps=>deps.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${fmtT(r.t)}</td><td>${r.m==='qr'?'QR Code':'UPI App'}</td><td>${esc(r.txn||'—')}</td><td>${inr(r.amt)}</td><td>${fwBadge(r.st)}</td></tr>`).join('')||'<tr><td colspan="6"><div class="fw-empty">No deposits yet. Use the Deposit option to add funds.</div></td></tr>';
+const fwWdRows=wds=>wds.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${fmtT(r.t)}</td><td>${r.method==='upi'?'UPI · '+esc(r.upi||''):'Bank · A/C ****'+esc(String(r.acc||'').slice(-4))}</td><td>${inr(r.amt)}</td><td>${inr(r.fee||0)}</td><td><b>${inr(r.net||r.amt)}</b></td><td>${fwBadge(r.st)}</td></tr>`).join('')||'<tr><td colspan="7"><div class="fw-empty">No withdrawals yet. Use the Withdraw option to request a payout.</div></td></tr>';
+const fwAdminAction=(kind,id,act)=>{if(!me||me.role!=='admin')return;
+if(kind==='dep'){const arr=WREQ.deps(),r=arr.find(x=>x.id===id);if(!r)return;
+if(act==='process'&&r.st==='Pending'){r.st='Processing'}
+else if(act==='approve'&&['Pending','Processing'].includes(r.st)){r.st='Approved';r.verifiedAt=Date.now();r.verifiedBy=me.uid;if(!r.credited){r.credited=true;fwCredit(r.u,r.amt,`Deposit approved · ${inr(r.amt)} · ${r.id}`);note(r.u,`Deposit ${r.id} of ${inr(r.amt)} approved and added to your wallet.`)}}
+else if(act==='reject'&&['Pending','Processing'].includes(r.st)){r.st='Rejected';r.note='Rejected by admin';note(r.u,`Deposit ${r.id} of ${inr(r.amt)} was rejected.`)}
+else return;
+WREQ.setDeps(arr);try{alog('Deposit '+r.st.toLowerCase(),r.id+' · '+inr(r.amt))}catch{}toast('Deposit '+r.st.toLowerCase());return}
+if(kind==='wd'){const arr=WREQ.wds(),r=arr.find(x=>x.id===id);if(!r)return;
+if(act==='process'&&r.st==='Pending'){r.st='Processing';note(r.u,`Withdrawal ${r.id} is being processed.`)}
+else if(act==='approve'&&['Pending','Processing'].includes(r.st)){r.st='Approved';r.verifiedAt=Date.now();r.verifiedBy=me.uid;note(r.u,`Withdrawal ${r.id} approved. Payout is being processed.`)}
+else if(act==='complete'&&r.st==='Approved'){r.st='Completed';r.doneAt=Date.now();note(r.u,`Withdrawal ${r.id} of ${inr(r.net||r.amt)} completed.`)}
+else if(act==='reject'&&['Pending','Processing','Approved'].includes(r.st)){r.st='Rejected';if(!r.refunded){r.refunded=true;fwCredit(r.u,r.amt,`Withdrawal rejected · refund ${inr(r.amt)} · ${r.id}`)}note(r.u,`Withdrawal ${r.id} was rejected. ${inr(r.amt)} has been returned to your wallet.`)}
+else return;
+WREQ.setWds(arr);try{alog('Withdrawal '+r.st.toLowerCase(),r.id+' · '+inr(r.amt))}catch{}toast('Withdrawal '+r.st.toLowerCase());return}};
+
+/* ===== premium payment sheet ===== */
+let payState={method:'app',wmethod:'bank',amt:0,wamt:0,txn:'',stage:'form',depBusy:false,wdBusy:false,wd:null};
 const payDock=()=>{let d=$('#paydock');if(d)return d;document.body.insertAdjacentHTML('beforeend','<div class="dock paydock" id="paydock"><div class="sheet" id="paysheet" role="dialog" aria-modal="true" aria-labelledby="payT"></div></div>');d=$('#paydock');
 d.addEventListener('click',e=>{
-if(e.target===d||e.target.closest('[data-pclose]')){d.classList.remove('on');return}
-const chip=e.target.closest('[data-chip]');if(chip){payState.amt=+chip.dataset.chip;$('#payAmt').value=payState.amt;renderDeposit();return}
+if(e.target===d||e.target.closest('[data-pclose]')){payClose();return}
+const chip=e.target.closest('[data-chip]');if(chip){payState.amt=+chip.dataset.chip;const pi=$('#payAmt');if(pi)pi.value=payState.amt;updateDepTxt();return}
 const pm=e.target.closest('[data-pm]');if(pm){payState.method=pm.dataset.pm;renderDeposit();return}
+const wc=e.target.closest('[data-wchip]');if(wc){const i=$('#wdAmt');if(i){const v=String(wc.dataset.wchip)==='max'?Math.min(WD_MAX,Math.floor(bal)):Math.min(WD_MAX,Math.floor(bal),+wc.dataset.wchip);i.value=v;payState.wamt=v;updateWdTxt()}return}
+const wm=e.target.closest('[data-wm]');if(wm){payState.wmethod=wm.dataset.wm;renderWithdraw();return}
 const cp=e.target.closest('[data-copy]');if(cp){copyText(cp.dataset.copy);return}
-const wc=e.target.closest('[data-wchip]');if(wc){const i=$('#wdAmt');if(i)i.value=Math.min(bal,+wc.dataset.wchip);return}
-if(e.target.closest('[data-wmax]')){const i=$('#wdAmt');if(i)i.value=Math.floor(bal);return}
 if(e.target.closest('#payGo')){payDeposit();return}
-if(e.target.closest('#wdGo')){payWithdraw();return}
+if(e.target.closest('#wdGo')){wdReview();return}
+if(e.target.closest('#wdBack')){payState.stage='form';renderWithdraw();return}
+if(e.target.closest('#wdConfirm')){payWithdraw();return}
+if(e.target.closest('#payHistory')){payClose();if(!me){location.hash='wallet';return}dtab='wallet';if((location.hash||'')==='#dashboard')drawDash();else location.hash='dashboard';return}
 });
 d.addEventListener('input',e=>{
-if(e.target.id==='payAmt'){payState.amt=amtVal(e.target.value);updateDepTxt()}
+if(e.target.id==='payAmt'){payState.amt=amtVal(e.target.value);updateDepTxt();return}
+if(e.target.id==='depTxn'){payState.txn=e.target.value;return}
+if(e.target.id==='wdAmt'){payState.wamt=amtVal(e.target.value);updateWdTxt();return}
+if(e.target.id==='wdIfsc'){e.target.value=e.target.value.toUpperCase();payState.fIfsc=e.target.value;return}
+if(['wdHolder','wdAcc','wdBank','wdUpi','wdUpiHolder'].includes(e.target.id)){payState.f=payState.f||{};payState.f[e.target.id]=e.target.value}
 });
 return d};
-const payOpen=mode=>{const d=payDock();d.classList.add('on');const f=$('#paysheet input[data-autofocus]');if(f&&!matchMedia('(max-width:600px)').matches)setTimeout(()=>f.focus(),40);void mode};
-const payClose=()=>{const d=$('#paydock');if(d)d.classList.remove('on')};
-const updateDepTxt=()=>{const a=payState.amt;
-$('#paysheet')&&$('#paysheet').querySelectorAll('[data-chip]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.chip===a)));
+const payOpen=()=>{const d=payDock();d.classList.add('on');const sh=$('#paysheet');if(sh)sh.scrollTop=0;const f=$('#paysheet input[data-autofocus]');if(f&&!matchMedia('(max-width:600px)').matches)setTimeout(()=>f.focus(),40)};
+const payClose=()=>{const d=$('#paydock');if(d)d.classList.remove('on');payState.stage='form';payState.depBusy=false;payState.wdBusy=false;payState.wd=null;};
+const fwRefresh=()=>{const h=(location.hash||'').slice(1);if(h==='dashboard'&&me)drawDash();if(h==='wallet')drawWallet()};
+const updateDepTxt=()=>{const a=payState.amt;const sh=$('#paysheet');if(!sh)return;
+sh.querySelectorAll('[data-chip]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.chip===a)));
 const q=$('#payQR');if(q)q.innerHTML=qrSvg(appUri('upi',a));
-$('#paysheet')&&$('#paysheet').querySelectorAll('[data-upiapp]').forEach(x=>{x.setAttribute('href',appUri(x.dataset.upiapp,a))});
-const s=$('#payAdd');if(s)s.textContent=inr(a);
-const g=$('#payGo');if(g)g.textContent=`I have paid ${inr(a)} · Add money`};
-const renderDeposit=()=>{payDock();let amt=payState.amt;const method=payState.method;
-if(!amt){amt=500;payState.amt=500;}
+sh.querySelectorAll('[data-upiapp]').forEach(x=>{x.setAttribute('href',appUri(x.dataset.upiapp,a))});
+['#payAdd','#payStepAmt','#paySumAmt','#payAfter','#payGoAmt'].forEach(sel=>{const el=$(sel);if(el)el.textContent=inr(a)});
+const g=$('#payGo');if(g&&!payState.depBusy)g.textContent='Submit deposit request · '+inr(a)};
+const updateWdTxt=()=>{const sh=$('#paysheet');if(!sh)return;const amt=amtVal(sh.querySelector('#wdAmt')&&sh.querySelector('#wdAmt').value);payState.wamt=amt;const fee=wdFee(amt),net=Math.max(0,amt-fee);
+const set=(sel,val)=>{const el=$(sel);if(el)el.textContent=val};
+set('#wdSumAmt',inr(amt));set('#wdFeeTxt',amt?inr(fee):'₹0');set('#wdNetTxt',inr(net));set('#wdAfterTxt',inr(Math.max(0,bal-amt)));
+sh.querySelectorAll('[data-wchip]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.wchip===amt||(b.dataset.wchip==='max'&&amt>0&&amt===Math.min(WD_MAX,Math.floor(bal))))))};
+const payMethodBody=(method,amt,upiBox)=>method==='qr'
+?`<div class="qrbox"><div class="qrimg" id="payQR">${qrSvg(appUri('upi',amt))}</div><span class="note">Scan with any UPI app · <b>${inr(amt)}</b></span></div>${upiBox}<ul class="fw-instr"><li><b>1</b><span>Open any UPI app and scan this QR code.</span></li><li><b>2</b><span>Verify the receiver <b>${esc(upiCfg.name)}</b> and pay <b>${inr(amt)}</b>.</span></li><li><b>3</b><span>Copy the transaction ID from your payment receipt below.</span></li></ul>`
+:`<div class="upiapps">${PAYAPPS.map(a=>`<a data-upiapp="${a.p}" href="${appUri(a.p,amt)}"><i style="background:${a.c}">${a.l}</i>${a.n}</a>`).join('')}</div>${upiBox}<ul class="fw-instr"><li><b>1</b><span>Tap a UPI app to open its payment screen for <b>${inr(amt)}</b>.</span></li><li><b>2</b><span>Complete the payment in the app.</span></li><li><b>3</b><span>Copy the transaction ID from your receipt below.</span></li></ul>`;
+const renderDeposit=()=>{payDock();let amt=payState.amt||500;payState.amt=amt;const method=payState.method==='qr'?'qr':'app';
 const upiBox=`<div class="upiid"><span>UPI ID</span><b>${esc(upiCfg.id)}</b><button type="button" class="reset sm" data-copy="${esc(upiCfg.id)}">Copy</button></div>`;
-const appBody=`<div class="upiapps">${PAYAPPS.map(a=>`<a data-upiapp="${a.p}" href="${appUri(a.p,amt)}"><i style="background:${a.c}">${a.l}</i>${a.n}</a>`).join('')}</div>${upiBox}
-<p class="paynote">Tap a UPI app to open its payment screen for ${inr(amt)}. Complete the payment there, then confirm below.</p>`;
-const qrBody=`<div class="qrbox"><div class="qrimg" id="payQR">${qrSvg(appUri('upi',amt))}</div><span class="note">Scan with any UPI app · ${inr(amt)}</span></div>${upiBox}
-<p class="paynote">Open any UPI app, scan this QR code and pay ${inr(amt)}, then confirm below.</p>`;
-$('#paysheet').innerHTML=`<div class="ptitle"><h3 id="payT">Add money</h3><button type="button" class="pclose" data-pclose aria-label="Close">×</button></div>
-<p class="psums"><span>Wallet balance<b>${inr(bal)}</b></span><span>Adding<b id="payAdd">${inr(amt)}</b></span></p>
-<div class="pamt"><div class="pfield"><label for="payAmt">Amount to add (₹)</label><input id="payAmt" inputmode="numeric" autocomplete="off" value="${amt}" data-autofocus><small>Minimum ₹10 · Maximum ₹1,00,000</small></div>
-<div class="pchips">${[100,500,1000,2000,5000].map(c=>`<button type="button" data-chip="${c}" aria-pressed="${c===amt}">₹${c}</button>`).join('')}</div></div>
-<div class="pmtabs" role="tablist" aria-label="Payment method"><button type="button" role="tab" data-pm="app" aria-pressed="${method==='app'}">UPI App</button><button type="button" role="tab" data-pm="qr" aria-pressed="${method==='qr'}">QR Code</button></div>
-<div class="pmbody">${method==='qr'?qrBody:appBody}</div>
-<p class="perr" id="payErr"></p>
-<button type="button" class="go" id="payGo" style="min-height:52px;font-size:16px">I have paid ${inr(amt)} · Add money</button>
-<p class="paynote">Demo wallet: this static site has no live payment gateway, so confirming adds ${inr(amt)} to your wallet immediately (₹1 = 1 coin) and records a ledger entry.</p>`;
-payOpen('deposit');
+$('#paysheet').innerHTML=`<div class="fw-head"><div><span class="fw-eyebrow">Wallet · Deposit</span><h3 id="payT">Add funds</h3></div><button type="button" class="pclose" data-pclose aria-label="Close">×</button></div>
+<div class="fw-hero"><div><span>Wallet balance</span><b id="payBal">${inr(bal)}</b></div><div><span>Adding</span><b id="payAdd">${inr(amt)}</b></div></div>
+<section class="fw-step"><div class="fw-stepttl"><i>1</i><div><b>Amount</b><small>Minimum ₹10 · Maximum ₹1,00,000</small></div></div>
+<div class="fw-amount"><span>₹</span><input id="payAmt" inputmode="numeric" autocomplete="off" value="${amt}" data-autofocus aria-label="Deposit amount"></div>
+<div class="fw-chips">${[100,500,1000,2000,5000].map(c=>`<button type="button" data-chip="${c}" aria-pressed="${c===amt}">₹${c.toLocaleString('en-IN')}</button>`).join('')}</div></section>
+<section class="fw-step"><div class="fw-stepttl"><i>2</i><div><b>Payment method</b><small>Choose UPI app or QR code</small></div></div>
+<div class="fw-methods"><button type="button" class="fw-method" data-pm="app" aria-pressed="${method==='app'}"><i>UPI</i><span><b>UPI App</b><small>Google Pay, PhonePe, Paytm</small></span></button><button type="button" class="fw-method" data-pm="qr" aria-pressed="${method==='qr'}"><i>QR</i><span><b>QR Code</b><small>Scan with any UPI app</small></span></button></div></section>
+<section class="fw-step"><div class="fw-stepttl"><i>3</i><div><b>Pay <span id="payStepAmt">${inr(amt)}</span></b><small>${method==='qr'?'Scan the QR code below':'Open your UPI app below'}</small></div></div>
+<div class="pmbody">${payMethodBody(method,amt,upiBox)}</div></section>
+<section class="fw-step"><div class="fw-stepttl"><i>4</i><div><b>Payment reference</b><small>Required for manual verification</small></div></div>
+<div class="pfield"><label for="depTxn">UPI transaction ID / UTR</label><input id="depTxn" autocomplete="off" autocapitalize="characters" maxlength="30" value="${esc(payState.txn||'')}" placeholder="e.g. 402312345678"><small>Find this reference in your UPI app under transaction details.</small></div></section>
+<div class="fw-summary"><div><span>Deposit amount</span><b id="paySumAmt">${inr(amt)}</b></div><div><span>Processing fee</span><b>₹0</b></div><div class="fw-total"><span>Balance after approval</span><b id="payAfter">${inr(bal+amt)}</b></div></div>
+<p class="perr" id="payErr" role="alert"></p>
+<button type="button" class="fw-btn" id="payGo">Submit deposit request · ${inr(amt)}</button>
+<p class="paynote">Deposits are verified manually. Your wallet is credited only after an admin approves the transaction ID, and the request stays Pending until then.</p>`;
+payOpen();
 };
-const payDeposit=()=>{const err=$('#payErr'),a=amtVal($('#payAmt')&&$('#payAmt').value);
-if(a<10||a>100000){if(err)err.textContent='Enter an amount between ₹10 and ₹1,00,000.';return}
-bal+=a;ledger(`Deposit via UPI ${payState.method==='qr'?'QR code':'app'} · ${inr(a)}`,a);
-const dep=store.get('dep',[]);dep.unshift({t:Date.now(),amt:a,m:payState.method,st:'Paid'});store.set('dep',dep.slice(0,50));
-save();showBal();payClose();drawWallet();toast(`${inr(a)} added to your wallet`);
+const payDeposit=()=>{if(payState.depBusy)return;const err=$('#payErr');const fail=(m,sel)=>{if(err)err.textContent=m;if(sel){const i=$(sel);if(i){i.setAttribute('aria-invalid','true');i.focus()}}};
+const amt=amtVal($('#payAmt')&&$('#payAmt').value);
+payState.amt=amt;
+const txn=String($('#depTxn')&&$('#depTxn').value||'').trim().toUpperCase().replace(/\s+/g,'');
+if(amt<DEP_MIN||amt>DEP_MAX)return fail('Enter an amount between ₹10 and ₹1,00,000.','#payAmt');
+if(!/^[A-Z0-9]{6,30}$/.test(txn))return fail('Enter a valid transaction ID (6–30 letters or digits).','#depTxn');
+if(WREQ.deps().some(r=>String(r.txn||'').toUpperCase()===txn)||(store.get('dep',[])||[]).some(r=>String(r.txn||'').toUpperCase()===txn))return fail('This transaction ID has already been submitted.','#depTxn');
+if(err)err.textContent='';
+payState.depBusy=true;const btn=$('#payGo');if(btn){btn.disabled=true;btn.textContent='Submitting…'}
+const id='DEP'+Date.now().toString(36).toUpperCase().slice(-6)+rnd(1).toUpperCase();
+const item={id,u:me.user,uid:me.uid,name:me.name,t:Date.now(),amt,m:payState.method,txn,st:'Pending'};
+const deps=WREQ.deps();deps.unshift(item);WREQ.setDeps(deps);
+try{alog('Deposit request submitted',id+' · '+inr(amt))}catch{}
+payState.depBusy=false;payState.txn='';
+$('#paysheet').innerHTML=`<div class="fw-success"><div class="fw-ico"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+<h3>Deposit request submitted</h3><div class="fw-amount-big">${inr(item.amt)}</div><p>Your request is awaiting verification. The balance will be credited after an admin approves it.</p>
+<div class="fw-kv"><div><span>Reference</span><b>${esc(item.id)}</b></div><div><span>Transaction ID</span><b>${esc(item.txn)}</b></div><div><span>Payment method</span><b>${item.m==='qr'?'QR Code':'UPI App'}</b></div><div><span>Status</span><b>${fwBadge('Pending')}</b></div><div><span>Wallet balance</span><b>${inr(bal)}</b></div></div>
+<div class="fw-btnrow"><button type="button" class="fw-btn ghost" data-pclose>Done</button><button type="button" class="fw-btn" id="payHistory">View history</button></div></div>`;
+toast('Deposit request submitted · Pending verification');fwRefresh();
 };
-const renderWithdraw=()=>{payDock();const b=store.get('bank',{});
-$('#paysheet').innerHTML=`<div class="ptitle"><h3 id="payT">Withdraw money</h3><button type="button" class="pclose" data-pclose aria-label="Close">×</button></div>
-<p class="psums"><span>Available to withdraw<b>${inr(bal)}</b></span><span>Minimum withdrawal<b>₹100</b></span></p>
-<div class="pamt"><div class="pfield"><label for="wdAmt">Withdrawal amount (₹)</label><input id="wdAmt" inputmode="numeric" autocomplete="off" value="${payState.wamt||''}" placeholder="0" data-autofocus><small>₹1 = 1 coin · max ${inr(bal)}</small></div>
-<div class="pchips"><button type="button" data-wchip="500">₹500</button><button type="button" data-wchip="1000">₹1,000</button><button type="button" data-wchip="2000">₹2,000</button><button type="button" data-wmax="1">All</button></div></div>
-<div class="pfield"><label for="wdHolder">Account holder name</label><input id="wdHolder" autocomplete="name" value="${esc(b.holder||'')}" placeholder="As per bank records"></div>
-<div class="pfield"><label for="wdAcc">Bank account number</label><input id="wdAcc" inputmode="numeric" autocomplete="off" value="${esc(b.acc||'')}" placeholder="9 to 18 digits"></div>
-<div class="pfield"><label for="wdIfsc">IFSC code</label><input id="wdIfsc" autocapitalize="characters" autocomplete="off" value="${esc(b.ifsc||'')}" placeholder="e.g. HDFC0001234"></div>
-<div class="pfield"><label for="wdBank">Bank name</label><input id="wdBank" autocomplete="organization" value="${esc(b.bank||'')}" placeholder="e.g. HDFC Bank"></div>
-<p class="perr" id="payErr"></p>
-<button type="button" class="go" id="wdGo" style="min-height:52px;font-size:16px">Request withdrawal</button>
-<p class="paynote">Demo wallet: your bank details stay in this browser and the request is marked Pending. The amount is held from your balance immediately. No real bank transfer is made by this static site.</p>`;
-payOpen('withdraw');
-const i=$('#wdIfsc');if(i)i.addEventListener('input',()=>{i.value=i.value.toUpperCase()});
+const renderWithdraw=()=>{payDock();const bk=store.get('bank',{}),up=store.get('upib',{}),F=payState.f||{};
+if(payState.stage==='review'&&payState.wd){const w=payState.wd;
+$('#paysheet').innerHTML=`<div class="fw-head"><div><span class="fw-eyebrow">Wallet · Withdraw</span><h3 id="payT">Confirm withdrawal</h3></div><button type="button" class="pclose" data-pclose aria-label="Close">×</button></div>
+<div class="fw-summary"><div><span>Withdrawal amount</span><b>${inr(w.amt)}</b></div><div><span>Processing fee (2%, min ₹10, max ₹500)</span><b>− ${inr(w.fee)}</b></div><div class="fw-total"><span>You will receive</span><b>${inr(w.net)}</b></div><div><span>Wallet balance after hold</span><b>${inr(Math.max(0,bal-w.amt))}</b></div></div>
+<div class="fw-kv"><div><span>Payout method</span><b>${w.method==='upi'?'UPI':'Bank account'}</b></div>${w.method==='upi'?`<div><span>UPI ID</span><b>${esc(w.upi)}</b></div><div><span>Holder name</span><b>${esc(w.holder)}</b></div>`:`<div><span>Account holder</span><b>${esc(w.holder)}</b></div><div><span>Account number</span><b>•••• ${esc(String(w.acc).slice(-4))}</b></div><div><span>IFSC</span><b>${esc(w.ifsc)}</b></div><div><span>Bank</span><b>${esc(w.bank)}</b></div>`}</div>
+<p class="perr" id="payErr" role="alert"></p>
+<div class="fw-btnrow"><button type="button" class="fw-btn ghost" id="wdBack">Back</button><button type="button" class="fw-btn" id="wdConfirm">Confirm withdrawal</button></div>
+<p class="paynote">On confirmation, ${inr(w.amt)} is held from your wallet and the request is sent for admin review. If it is rejected, the full amount is refunded automatically.</p>`;
+payOpen();return}
+const balMax=Math.max(0,Math.min(WD_MAX,Math.floor(bal)));
+const holder=esc(F.wdHolder!=null?F.wdHolder:(bk.holder||up.holder||''));
+const acc=esc(F.wdAcc!=null?F.wdAcc:(bk.acc||''));
+const ifsc=esc(F.wdIfsc!=null?F.wdIfsc:(bk.ifsc||''));
+const bank=esc(F.wdBank!=null?F.wdBank:(bk.bank||''));
+const upi=esc(F.wdUpi!=null?F.wdUpi:(up.upi||''));
+const upiHolder=esc(F.wdUpiHolder!=null?F.wdUpiHolder:(up.holder||''));
+const wm=payState.wmethod==='upi'?'upi':'bank';
+const startAmt=payState.wamt||'';
+$('#paysheet').innerHTML=`<div class="fw-head"><div><span class="fw-eyebrow">Wallet · Withdraw</span><h3 id="payT">Withdraw funds</h3></div><button type="button" class="pclose" data-pclose aria-label="Close">×</button></div>
+<div class="fw-hero"><div><span>Available balance</span><b id="wdBal">${inr(bal)}</b></div><div><span>Withdrawal limits</span><b class="fw-lim">₹100 – ${inr(balMax)}</b></div></div>
+<section class="fw-step"><div class="fw-stepttl"><i>1</i><div><b>Withdrawal amount</b><small>Minimum ₹100 · Maximum ₹1,00,000 or your balance</small></div></div>
+<div class="fw-amount"><span>₹</span><input id="wdAmt" inputmode="numeric" autocomplete="off" value="${startAmt}" placeholder="0" data-autofocus aria-label="Withdrawal amount"></div>
+<div class="fw-chips"><button type="button" data-wchip="500">₹500</button><button type="button" data-wchip="1000">₹1,000</button><button type="button" data-wchip="2000">₹2,000</button><button type="button" data-wchip="max">All</button></div></section>
+<section class="fw-step"><div class="fw-stepttl"><i>2</i><div><b>Payout details</b><small>Where should we send the money?</small></div></div>
+<div class="fw-methods"><button type="button" class="fw-method" data-wm="bank" aria-pressed="${wm==='bank'}"><i>BK</i><span><b>Bank account</b><small>NEFT / IMPS payout</small></span></button><button type="button" class="fw-method" data-wm="upi" aria-pressed="${wm==='upi'}"><i>UPI</i><span><b>UPI ID</b><small>Instant UPI transfer</small></span></button></div>
+${wm==='upi'?`<div class="pfield"><label for="wdUpi">UPI ID</label><input id="wdUpi" autocomplete="off" autocapitalize="none" value="${upi}" placeholder="yourname@bank"><small>Example: name@okhdfcbank</small></div>
+<div class="pfield"><label for="wdUpiHolder">Account holder name</label><input id="wdUpiHolder" autocomplete="name" value="${upiHolder}" placeholder="As per bank records"></div>`:`<div class="pfield"><label for="wdHolder">Account holder name</label><input id="wdHolder" autocomplete="name" value="${holder}" placeholder="As per bank records"></div>
+<div class="pfield"><label for="wdAcc">Bank account number</label><input id="wdAcc" inputmode="numeric" autocomplete="off" value="${acc}" placeholder="9 to 18 digits"></div>
+<div class="pfield"><label for="wdIfsc">IFSC code</label><input id="wdIfsc" autocapitalize="characters" autocomplete="off" value="${ifsc}" placeholder="e.g. HDFC0001234" maxlength="11"></div>
+<div class="pfield"><label for="wdBank">Bank name</label><input id="wdBank" autocomplete="organization" value="${bank}" placeholder="e.g. HDFC Bank"></div>`}</section>
+<section class="fw-step"><div class="fw-stepttl"><i>3</i><div><b>Fee & summary</b><small>Processing fee: 2% (min ₹10 · max ₹500)</small></div></div>
+<div class="fw-summary"><div><span>Withdrawal amount</span><b id="wdSumAmt">₹0</b></div><div><span>Processing fee</span><b id="wdFeeTxt">₹0</b></div><div class="fw-total"><span>You will receive</span><b id="wdNetTxt">₹0</b></div><div><span>Balance after hold</span><b id="wdAfterTxt">${inr(bal)}</b></div></div></section>
+<p class="perr" id="payErr" role="alert"></p>
+<button type="button" class="fw-btn" id="wdGo">Review withdrawal</button>
+<p class="paynote">Your balance is held only when you confirm. Requests are reviewed manually by an admin; rejected requests are refunded in full.</p>`;
+payOpen();updateWdTxt();
 };
-const payWithdraw=()=>{const err=$('#payErr');const fail=m=>{if(err){err.textContent=m;err.scrollIntoView({block:'nearest'})}};
-const amt=amtVal($('#wdAmt')&&$('#wdAmt').value),holder=String($('#wdHolder')&&$('#wdHolder').value||'').trim(),acc=String($('#wdAcc')&&$('#wdAcc').value||'').replace(/\s+/g,''),ifsc=String($('#wdIfsc')&&$('#wdIfsc').value||'').replace(/\s+/g,'').toUpperCase(),bank=String($('#wdBank')&&$('#wdBank').value||'').trim();
-if(amt<100)return fail('Minimum withdrawal is ₹100.');
-if(amt>bal)return fail(`You can withdraw up to ${inr(bal)}.`);
-if(!/^[A-Za-z][A-Za-z .']{2,60}$/.test(holder))return fail('Enter the account holder name as per bank records.');
-if(!/^\d{9,18}$/.test(acc))return fail('Enter a valid bank account number (9 to 18 digits).');
-if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc))return fail('Enter a valid IFSC code, e.g. HDFC0001234.');
-payState.wamt=amt;bal-=amt;
-ledger(`Withdrawal request · ${inr(amt)} · A/C ****${acc.slice(-4)}`,-amt);
-const wd=store.get('wd',[]),id='WD'+Date.now().toString(36).toUpperCase().slice(-6);
-wd.unshift({id,t:Date.now(),amt,holder,acc,ifsc,bank,st:'Pending'});store.set('wd',wd.slice(0,50));
-store.set('bank',{holder,acc,ifsc,bank});
-save();showBal();payClose();drawWallet();toast(`${inr(amt)} withdrawal requested · ${id}`);
+const wdCollect=()=>{const sh=$('#paysheet');const val=id=>String(sh.querySelector('#'+id)&&sh.querySelector('#'+id).value||'').trim();
+const amt=amtVal(val('wdAmt')),method=payState.wmethod==='upi'?'upi':'bank';
+if(method==='upi')return {amt,method,upi:val('wdUpi'),holder:val('wdUpiHolder')};
+return {amt,method,holder:val('wdHolder'),acc:val('wdAcc').replace(/\s+/g,''),ifsc:val('wdIfsc').replace(/\s+/g,'').toUpperCase(),bank:val('wdBank')}};
+const wdReview=()=>{const err=$('#payErr');const fail=(m,sel)=>{if(err)err.textContent=m;if(sel){const i=$(sel);if(i){i.setAttribute('aria-invalid','true');i.focus()}}};
+const w=wdCollect();const maxAmt=Math.min(WD_MAX,Math.floor(bal));
+if(w.amt<WD_MIN)return fail(bal<WD_MIN?`Minimum withdrawal is ₹100. Your balance is ${inr(bal)}.`:'Minimum withdrawal is ₹100.','#wdAmt');
+if(w.amt>maxAmt)return fail(bal<w.amt?`You can withdraw up to ${inr(maxAmt)}.`:'Maximum withdrawal is ₹1,00,000.','#wdAmt');
+if(w.method==='upi'){
+if(!/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(w.upi))return fail('Enter a valid UPI ID, e.g. name@bank.','#wdUpi');
+if(!/^[A-Za-z][A-Za-z .\']{1,60}$/.test(w.holder))return fail('Enter the account holder name as per bank records.','#wdUpiHolder');
+payState.f={...(payState.f||{}),wdUpi:w.upi,wdUpiHolder:w.holder};
+}else{
+if(!/^[A-Za-z][A-Za-z .\']{1,60}$/.test(w.holder))return fail('Enter the account holder name as per bank records.','#wdHolder');
+if(!/^\d{9,18}$/.test(w.acc))return fail('Enter a valid bank account number (9 to 18 digits).','#wdAcc');
+if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(w.ifsc))return fail('Enter a valid IFSC code, e.g. HDFC0001234.','#wdIfsc');
+if(w.bank.length<2)return fail('Enter the bank name.','#wdBank');
+payState.f={...(payState.f||{}),wdHolder:w.holder,wdAcc:w.acc,wdIfsc:w.ifsc,wdBank:w.bank};
+}
+if(err)err.textContent='';
+const fee=wdFee(w.amt);
+payState.wd={...w,fee,net:Math.max(0,w.amt-fee)};payState.stage='review';renderWithdraw();
 };
-document.addEventListener('click',e=>{if(!e.target.closest('#hDep'))return;if((location.hash||'')!=='#wallet')location.hash='#wallet';setTimeout(()=>{drawWallet();payState.amt=500;renderDeposit()},140)});
+const payWithdraw=()=>{if(payState.wdBusy||!payState.wd)return;const err=$('#payErr');const w=payState.wd;
+if(w.amt<WD_MIN||w.amt>Math.min(WD_MAX,Math.floor(bal))){if(err)err.textContent='Your balance changed. Please review the amount again.';payState.stage='form';return renderWithdraw()}
+payState.wdBusy=true;const btn=$('#wdConfirm');if(btn){btn.disabled=true;btn.textContent='Processing…'}
+const id='WD'+Date.now().toString(36).toUpperCase().slice(-6)+rnd(1).toUpperCase();
+bal-=w.amt;ledger(`Withdrawal request · ${inr(w.amt)} · ${w.method==='upi'?'UPI '+w.upi:'A/C ****'+String(w.acc).slice(-4)}`,-w.amt);
+const item={id,u:me.user,uid:me.uid,name:me.name,t:Date.now(),amt:w.amt,fee:w.fee,net:w.net,method:w.method,holder:w.holder,st:'Pending'};
+if(w.method==='upi'){item.upi=w.upi;store.set('upib',{upi:w.upi,holder:w.holder})}
+else{item.acc=w.acc;item.ifsc=w.ifsc;item.bank=w.bank;store.set('bank',{holder:w.holder,acc:w.acc,ifsc:w.ifsc,bank:w.bank})}
+const wds=WREQ.wds();wds.unshift(item);WREQ.setWds(wds);
+try{alog('Withdrawal request submitted',id+' · '+inr(w.amt))}catch{}
+save();showBal();payState.wdBusy=false;payState.wd=null;payState.stage='form';payState.f={};
+$('#paysheet').innerHTML=`<div class="fw-success"><div class="fw-ico"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+<h3>Withdrawal request submitted</h3><div class="fw-amount-big">${inr(item.amt)}</div><p>Your request is Pending admin review. ${inr(item.amt)} has been held from your wallet.</p>
+<div class="fw-kv"><div><span>Reference</span><b>${esc(item.id)}</b></div><div><span>Processing fee</span><b>− ${inr(item.fee)}</b></div><div><span>You will receive</span><b>${inr(item.net)}</b></div><div><span>Payout</span><b>${item.method==='upi'?'UPI · '+esc(item.upi):'Bank · A/C ****'+esc(String(item.acc).slice(-4))}</b></div><div><span>Status</span><b>${fwBadge('Pending')}</b></div><div><span>Wallet balance</span><b>${inr(bal)}</b></div></div>
+<div class="fw-btnrow"><button type="button" class="fw-btn ghost" data-pclose>Done</button><button type="button" class="fw-btn" id="payHistory">View history</button></div></div>`;
+toast(`${inr(item.amt)} withdrawal requested · ${item.id}`);fwRefresh();
+};
 window.__payOpen=renderDeposit;window.__payWithdrawOpen=renderWithdraw;
 
 /* game loading screen */
