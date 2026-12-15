@@ -1338,7 +1338,7 @@ footer.fmini{padding:14px 0 calc(84px + env(safe-area-inset-bottom))!important;b
 <path d="M30 67L50 52L50 93Z" fill="#C9D4DE"/><path d="M70 67L50 52L50 93Z" fill="#5F6B85"/><path d="M33 47L44 50.5L35 53Z" fill="#2878FF"/><path d="M67 47L56 50.5L65 53Z" fill="#2878FF"/><path d="M45.5 86L54.5 86L50 93Z" fill="#101522"/></symbol></defs></svg>
 <div id="app"><header><div class="wrap"><a class="brand" href="#home"><svg class="emb" viewBox="0 0 100 100"><use href="#fox"/></svg><span class="bw">FOX <span>LOTTERY</span></span></a>
 <div class="topnav"><a href="#home">Home</a><a href="#games">Games</a><a href="#wallet">Wallet</a><a href="#membership">Membership</a><a href="#dashboard">Account</a></div>
-<div class="bal"><i></i><span id="bal">0</span><button id="hDep" type="button">Deposit</button><button id="bonus" type="button">Bonus</button></div></div></header>
+<div class="bal"><i></i><span id="bal">0</span><button id="bonus" type="button">Bonus</button></div></div></header>
 
 <section class="view" id="v-home"><div class="wrap">
 <div class="notice"><b><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Notice</b><div class="nwin"><span>Fox Lottery is an entertainment platform. Coins are virtual and have no cash value. Wallet deposits (UPI app or QR) and bank withdrawals are demo features of this static site — no live payment gateway is connected. Membership never adds coins or changes game results.</span></div></div>
@@ -1913,7 +1913,7 @@ const me=session();window.__foxMe=!!me;
 const member=u=>{u=u||me;return u&&u.member&&u.member.exp>Date.now()?u.member:null};
 
 /* header account area */
-$('.bal').insertAdjacentHTML('afterend',me?`<div class="acct"><a href="#dashboard" class="avs" title="My account">${esc(me.name[0]||'U').toUpperCase()}</a><button type="button" class="ghost sm" id="logoutB">Log out</button></div>`:`<div class="acct"><a href="#register"><button type="button" class="cta2 sm reg" tabindex="-1">Register</button></a><a href="#login"><button type="button" class="ghost sm lin" tabindex="-1">Log in</button></a></div>`);
+$('.bal').insertAdjacentHTML('afterend',me?`<div class="acct"><button type="button" class="cta2 sm" id="hDep">Deposit</button><a href="#dashboard" class="avs" title="My account">${esc(me.name[0]||'U').toUpperCase()}</a><button type="button" class="ghost sm" id="logoutB">Log out</button></div>`:`<div class="acct"><button type="button" class="cta2 sm" id="hDep">Deposit</button><a href="#register"><button type="button" class="cta2 sm reg" tabindex="-1">Register</button></a><a href="#login"><button type="button" class="ghost sm lin" tabindex="-1">Log in</button></a></div>`);
 if(me){$('#logoutB').onclick=logout;if(me.role==='admin')$('.topnav').insertAdjacentHTML('beforeend','<a href="#admin">Admin</a>')}
 
 /* auth forms */
@@ -2280,7 +2280,7 @@ wd.unshift({id,t:Date.now(),amt,holder,acc,ifsc,bank,st:'Pending'});store.set('w
 store.set('bank',{holder,acc,ifsc,bank});
 save();showBal();payClose();drawWallet();toast(`${inr(amt)} withdrawal requested · ${id}`);
 };
-{const hd=$('#hDep');if(hd)hd.onclick=()=>{if((location.hash||'')!=='#wallet')location.hash='#wallet';setTimeout(()=>{drawWallet();payState.amt=500;renderDeposit()},140)}};
+document.addEventListener('click',e=>{if(!e.target.closest('#hDep'))return;if((location.hash||'')!=='#wallet')location.hash='#wallet';setTimeout(()=>{drawWallet();payState.amt=500;renderDeposit()},140)});
 window.__payOpen=renderDeposit;window.__payWithdrawOpen=renderWithdraw;
 
 /* game loading screen */
