@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js"
   },
-  "dependencies": {},
-  "devDependencies": {}
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  }
 }
