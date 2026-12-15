@@ -1,8 +1,8 @@
 # Fox Lottery
 
-Fox Lottery is a free-to-play lottery and casino-style games site that uses **virtual coins only**. It has lottery, slots, fishing, mini games and card games, plus login and registration, a wallet, membership orders, a promotion (invite) page, a user dashboard and an admin panel.
+Fox Lottery is a free-to-play lottery and casino-style games site that uses a **virtual wallet balance only**. It has lottery, slots, fishing, mini games and card games, plus login and registration, a wallet, membership orders, a promotion (invite) page, a user dashboard and an admin panel.
 
-Coins are free demo credits with no cash value. There are no deposits or withdrawals, and there is no payment gateway: the VIP membership page lists prices in ₹ but says purchases are not open yet, and a membership "order" is only a record saved in storage. Game results come from the browser's random number generator.
+Wallet balances are free demo credits with no cash value. Deposit and withdrawal requests are recorded and reviewed manually (no real payment gateway is connected): the VIP membership page lists prices in ₹ but says purchases are not open yet, and a membership "order" is only a record saved in storage. Game results come from the browser's random number generator.
 
 ## What this repository contains
 
@@ -29,7 +29,7 @@ To be clear about what was exported:
 
 ## How data is stored
 
-Accounts (users, password hashes, sessions), coin balances, game history, membership orders, support tickets and invitation records are all kept by a small key-value layer inside `index.html` (look for the `storage: account database with browser fallback` comment).
+Accounts (users, password hashes, sessions), wallet balances, deposit and withdrawal requests, game history, membership orders, support tickets and invitation records are all kept by a small key-value layer inside `index.html` (look for the `storage: account database with browser fallback` comment).
 
 - **Inside Claude** (opened as the Claude artifact), it uses Claude's built-in artifact storage (`window.claude.use('db')`), so data is saved to the signed-in Claude user's storage.
 - **Anywhere else** (Vercel, your own computer), that Claude storage does not exist, so the app automatically falls back to the browser's `localStorage` (keys starting with `fox`).
@@ -37,7 +37,7 @@ Accounts (users, password hashes, sessions), coin balances, game history, member
 What this means once it is hosted outside Claude:
 
 - Each visitor's data lives only in **their own browser**. Nothing is shared between devices or between users.
-- Clearing browser data deletes that browser's accounts, coins and history.
+- Clearing browser data deletes that browser's accounts, wallet balance and history.
 - The admin panel and the invitation records only show what is stored in that same browser.
 - The **first account registered in a browser becomes the admin** for that browser's data.
 
@@ -81,4 +81,4 @@ None are required. `.env.example` exists only as a placeholder. Never commit a r
 
 ## Notice
 
-Fox Lottery is a demo gaming site that uses virtual coins only. Coins have no cash value and cannot be bought, sold, deposited or withdrawn.
+Fox Lottery is a demo gaming site that uses a virtual wallet balance only. Wallet balances are free demo credits with no cash value and cannot be bought or exchanged for real money.
