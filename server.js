@@ -120,7 +120,7 @@ function initSchema() {
     CREATE TABLE IF NOT EXISTS deposits(
       ref TEXT PRIMARY KEY,
       account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-      amount_paise INTEGER NOT NULL CHECK(amount_paise >= 10000),
+      amount_paise INTEGER NOT NULL CHECK(amount_paise >= 1000),
       method TEXT NOT NULL, txn TEXT NOT NULL UNIQUE,
       status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','processing','approved','rejected')),
       created INTEGER NOT NULL, updated INTEGER NOT NULL
@@ -394,7 +394,7 @@ api['POST /api/withdrawals'] = (req, body) => {
 api['POST /api/deposits'] = (req, body) => {
   const acc = requireAccount(req);
   const amt = Number(body.amount);
-  if (!Number.isFinite(amt) || amt !== Math.floor(amt) || amt < 100) throw errs('Enter a valid deposit amount (minimum ₹100).', 400);
+  if (!Number.isFinite(amt) || amt !== Math.floor(amt) || amt < 10) throw errs('Enter a valid deposit amount (minimum ₹10).', 400);
   const txn = String(body.txn || '').trim().toUpperCase();
   if (!/^[A-Z0-9]{6,40}$/.test(txn)) throw errs('Enter a valid UTR / transaction ID (6–40 letters or digits).', 400);
   const ref = String(body.ref || '').trim();
@@ -474,6 +474,11 @@ api['POST /api/admin/deposits/:ref'] = (req, body, res, params) => {
   const d = get('SELECT * FROM deposits WHERE ref=?', [ref]);
   if (!d) throw errs('Deposit request not found.', 404);
   if (d.status !== 'pending') throw errs('This deposit has already been reviewed.', 409);
+  if (body.action === 'process') {
+    run("UPDATE deposits SET status='processing', updated=? WHERE ref=? AND status='pending'", [now(), ref]);
+    persist();
+    return { ok: true, admin: adminState() };
+  }
   if (body.action === 'approve' || body.approve === true) {
     tx(() => {
       run('UPDATE accounts SET bal_paise = bal_paise + ? WHERE id=?', [d.amount_paise, d.account_id]);
